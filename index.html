@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Cerebro Voz Luno - Tienda de Ropa</title>
+</head>
+<body>
+    <script>
+        const dialogo = {
+            "inicio": {
+                processar: (texto) => {
+                    // Identifica se o cliente já sabe o que quer ou só quer dar uma olhadinha
+                    if (texto.includes("buscar") || texto.includes("comprar") || texto.includes("mirar") || texto.includes("ver") || texto.includes("ropa") || texto.includes("hola") || texto.includes("buen")) {
+                        return { proximaEtapa: "tipoRopa", resposta: "¡Hola, muy buenas! Bienvenidos a nuestra tienda. Tenemos una nueva colección increíble. ¿Está buscando alguna prenda en especial, como camisas, pantalones, vestidos, o solo desea echar un vistazo?", imagem: "img_tienda" };
+                    }
+                    return { proximaEtapa: "inicio", resposta: "¡Hola! Bienvenidos. ¿En qué le puedo colaborar el día de hoy? ¿Busca algún tipo de ropa en específico?", imagem: "img_tienda" };
+                }
+            },
+
+            /* ETAPA 1: Identifica o tipo de roupa */
+            "tipoRopa": {
+                processar: (texto) => {
+                    if (texto.includes("solo") || texto.includes("vista") || texto.includes("mirando")) {
+                        return { proximaEtapa: "tipoRopa", resposta: "Perfecto, tómese su tiempo. Si necesita probarse algo o saber el precio, me avisa. ¿Encontró algo que le guste?", imagem: "img_tienda" };
+                    }
+                    
+                    // Identifica categorias de roupas comuns
+                    let prendas = ["camisa", "pantalon", "vestido", "falda", "chaqueta", "remera", "traje", "blusa", "abrigo"];
+                    let encontrouPrenda = prendas.some(p => texto.includes(p));
+
+                    if (encontrouPrenda) {
+                        return { proximaEtapa: "tallaColor", resposta: "¡Excelente elección! Esas prendas salen muchísimo. Para buscarle las opciones disponibles, ¿qué talla o tamaño está buscando y en qué color le gustaría?", imagem: "img_percheros" };
+                    }
+                    return { proximaEtapa: "tallaColor", resposta: "Muy bien. Dígame, ¿qué talla utiliza normalmente para que pueda revisar nuestro inventario?", imagem: "img_percheros" };
+                }
+            },
+
+            /* ETAPA 2: Processa Tamanho e Cor */
+            "tallaColor": {
+                processar: (texto) => {
+                    // Aceita tamanhos comuns (S, M, L, XL, chico, mediano, grande) e cores
+                    return { proximaEtapa: "cantidad", resposta: "Perfecto, afortunadamente sí tengo su talla en el probador. Mire, se ve de muy buena calidad. ¿Va a llevar solo una unidad de esta prenda o le gustaría llevar más para aprovechar el descuento?", imagem: "img_probador" };
+                }
+            },
+
+            /* ETAPA 3: Quantidade e Venda Adicional */
+            "cantidad": {
+                processar: (texto) => {
+                    // Identifica se quer mais de uma ou apenas uma
+                    if (texto.includes("dos") || texto.includes("tres") || texto.includes("más") || texto.includes("otra")) {
+                        return { proximaEtapa: "irAlCaja", resposta: "¡Magnífico! Ya le preparo las unidades correspondientes. ¿Le gustaría ver también algunos accesorios como cinturones o calzado, o pasamos directamente a pagar?", imagem: "img_mostrador" };
+                    }
+                    if (texto.includes("una") || texto.includes("solo") || texto.includes("así está bien") || texto.includes("nada más")) {
+                        return { proximaEtapa: "irAlCaja", resposta: "Excelente, una prenda entonces. Acompáñeme por aquí por favor, vamos directo al mostrador para gestionar su compra. ¿Le puedo ir preparando la cuenta?", imagem: "img_mostrador" };
+                    }
+                    return { proximaEtapa: "irAlCaja", resposta: "Perfecto, vamos hacia la caja para finalizar.", imagem: "img_mostrador" };
+                }
+            },
+
+            /* ETAPA 4: Direcionamento ao Caixa e Métodos de Pagamento */
+            "irAlCaja": {
+                processar: (texto) => {
+                    if (texto.includes("sí") || texto.includes("pagar") || texto.includes("cuenta") || texto.includes("listo") || texto.includes("claro")) {
+                        return { proximaEtapa: "pagoLoja", resposta: "Muy bien, aquí tenemos su pedido listo. El total de su compra sería de cincuenta dólares. ¿Cómo prefiere cancelar, con tarjeta de crédito o débito, o lo va a realizar en efectivo?", imagem: "img_caja" };
+                    }
+                    return { proximaEtapa: "pagoLoja", resposta: "De acuerdo, aquí tiene la nota de pago. ¿Paga con tarjeta o efectivo?", imagem: "img_caja" };
+                }
+            },
+
+            /* ETAPA 5: Processamento do Pagamento Real */
+            "pagoLoja": {
+                processar: (texto) => {
+                    if (texto.includes("tarjeta") || texto.includes("crédito") || texto.includes("débito") || texto.includes("maquinita") || texto.includes("posnet")) {
+                        return { proximaEtapa: "despedidaLoja", resposta: "Perfecto, puede introducir o acercar su tarjeta por aquí... Listo, transacción aprobada. Aquí tiene su recibo y sus prendas guardadas en la bolsa.", imagem: "img_bolsa" };
+                    }
+                    if (texto.includes("efectivo") || texto.includes("dinero") || texto.includes("billete") || texto.includes("plata")) {
+                        return { proximaEtapa: "despedidaLoja", resposta: "Excelente, muchas gracias. Recibo su billete... Aquí tiene su cambio exacto junto con su ticket de compra y sus prendas en la bolsa. Todo perfecto.", imagem: "img_bolsa" };
+                    }
+                    return { proximaEtapa: "pagoLoja", resposta: "Disculpe, para seleccionar la opción correcta en el sistema, ¿me confirma si su pago es con tarjeta o en efectivo?", imagem: "img_caja" };
+                }
+            },
+
+            /* DESPEDIDA FINAL */
+            "despedidaLoja": {
+                processar: (texto) => {
+                    // Aguarda a resposta final de agradecimento do cliente para resetar
+                    return { proximaEtapa: "inicio", resposta: "Muchísimas gracias por su compra y por elegir nuestra tienda. Esperamos verle de regreso muy pronto. ¡Que tenga un excelente día y hasta luego!", imagem: "img_tienda" };
+                }
+            }
+        };
+
+        let etapaAtual = "inicio";
+
+        function enviarTextoDoUsuario(textoFormatado) {
+            let texto = textoFormatado.toLowerCase().trim();
+            let resultado = dialogo[etapaAtual].processar(texto);
+            etapaAtual = resultado.proximaEtapa;
+
+            window.AppInventor.setWebViewString(JSON.stringify(resultado));
+        }
+
+        function resetarSimulador() {
+            etapaAtual = "inicio";
+        }
+    </script>
+</body>
+</html>
